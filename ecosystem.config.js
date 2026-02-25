@@ -2,7 +2,7 @@ module.exports = {
     apps: [{
         name: 'edulearn-backend',
         script: 'dist/server.js',
-        cwd: '/home/workspace/BTL-CN-Web-2025.1/backend',
+        cwd: '/home/edulearn/backend',
         instances: 1,
         autorestart: true,
         watch: false,
