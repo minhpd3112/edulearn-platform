@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { CourseModel } from '@models/course.model';
 import { httpStatus } from '@utils/httpStatus';
+import { supabaseAdmin } from '@config/supabase';
 
 export const courseController = {
   // Admin: approve or reject a course
@@ -65,7 +66,8 @@ export const courseController = {
         limit = parseInt(pageSize as string);
       }
       const filters: any = {
-        ...(isAdminFlag ? {} : {
+        // Don't apply default filters if querying by owner_id or isAdmin
+        ...(isAdminFlag || owner_id ? {} : {
           status: status || 'approved',
           visibility: visibility || 'public',
         }),
@@ -77,6 +79,7 @@ export const courseController = {
         owner_id,
         isAdmin: isAdminFlag,
       };
+      console.log('getCourses Filters:', filters);
       // Use service for DB query, filtering, sorting, pagination
       const result = await require('../services/course.service').courseService.getCourses(filters);
       res.json({
@@ -269,4 +272,47 @@ export const courseController = {
       });
     }
   },
+
+  async uploadImage(req: Request, res: Response) {
+    try {
+      if (!req.file) {
+        return res.status(httpStatus.BAD_REQUEST).json({
+          success: false,
+          message: 'No file uploaded',
+        });
+      }
+
+      const file = req.file;
+      const fileExt = file.originalname.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+      const { data, error } = await supabaseAdmin.storage
+        .from('course-images')
+        .upload(fileName, file.buffer, {
+          contentType: file.mimetype,
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabaseAdmin.storage
+        .from('course-images')
+        .getPublicUrl(fileName);
+
+      res.json({
+        success: true,
+        data: {
+          url: publicUrl
+        }
+      });
+    } catch (error: any) {
+      console.error('Upload course image error:', error);
+      res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: 'Failed to upload image',
+        error: error.message,
+      });
+    }
+  }
 };

@@ -2,11 +2,10 @@ import { Router } from 'express';
 import { tagController } from '@controllers/tag.controller';
 import { authenticate, requireAdmin } from '@middlewares/auth.middleware';
 import { readLimiter, createLimiter, apiLimiter } from '@middlewares/rateLimiter';
-
-import multer from 'multer';
+import { upload } from '@middlewares/upload.middleware';
 
 const router = Router();
-const upload = multer({ storage: multer.memoryStorage() });
+
 
 // Public routes - Higher limit for read operations
 router.get('/', readLimiter, tagController.getTags);

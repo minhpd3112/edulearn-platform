@@ -21,7 +21,7 @@ import { authCookies } from '@/utils/cookieStorage';
 // Environment variables 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://edulearn.id.vn/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   console.error('Missing Supabase environment variables! Check your .env file.');
@@ -29,9 +29,10 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
 
 // Create Supabase client for direct database queries (e.g., user profiles)
 // NOTE: persistSession is false because we're using cookies for auth persistence
+// Storage uploads go through backend API instead of direct Supabase client
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    persistSession: false, // We use cookies instead of localStorage
+    persistSession: false, // Security: don't store tokens in localStorage
     autoRefreshToken: true,
   }
 });
@@ -218,6 +219,19 @@ export const coursesAPI = {
   updateCourse: (id: string, data: any) => api.patch(`/courses/${id}`, data).then(res => res.data),
   deleteCourse: (id: string) => api.delete(`/courses/${id}`).then(res => res.data),
   addCourseTags: (courseId: string, tags: string[]) => api.post(`/courses/${courseId}/tags`, { tags }).then(res => res.data),
+  /**
+   * Upload course cover image via backend API
+   * @param file Image file to upload
+   */
+  uploadImage: (file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return api.post('/courses/upload-image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    }).then(res => res.data);
+  },
   /**
    * Admin approve/reject course
    * @param id Course ID

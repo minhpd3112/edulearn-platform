@@ -40,9 +40,16 @@ export function MyCoursesPage({ navigateTo, setSelectedCourse, currentUser }: My
   useEffect(() => {
     const fetchMyCreatedCourses = async () => {
       try {
+        if (!currentUser?.id) {
+          console.log('No user ID, skipping fetch');
+          return;
+        }
+
         setIsLoadingCreated(true);
         // Truyền owner_id để backend trả về tất cả khoá học của user này
+        console.log('Fetching courses for owner:', currentUser.id);
         const response = await coursesAPI.getAllCourses({ owner_id: currentUser.id });
+        console.log('Courses API Response:', response);
 
         if (response.success) {
           // Defensive: ensure response.data is an array (API trả về data: Array)

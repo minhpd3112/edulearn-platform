@@ -73,9 +73,9 @@ export function useDemoAppState() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
 
-      // Only handle INITIAL_SESSION (page refresh) and TOKEN_REFRESHED
+      // Only handle INITIAL_SESSION (page refresh), SIGNED_IN (OAuth callback), and TOKEN_REFRESHED
       // Email/password login is handled in LoginPage directly
-      if (event === 'INITIAL_SESSION' && session) {
+      if ((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && session) {
         // Fetch profile from database (non-blocking)
         const { data: profile } = await supabase
           .from('user_profiles')

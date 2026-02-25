@@ -295,47 +295,26 @@ export function CreateCoursePage({ navigateTo, currentUser }: CreateCoursePagePr
 
   const uploadImage = async (file: File): Promise<string | null> => {
     try {
-      // Get the current auth token from cookies
-      const { authCookies } = require('@/utils/cookieStorage');
-      const authToken = authCookies.getAuthToken();
-
-      if (!authToken) {
-        console.error('No auth token found. User must be logged in to upload images.');
-        toast.error('Vui lòng đăng nhập để upload ảnh');
-        return null;
-      }
-
-      // Set the session for Supabase client
-      // This ensures the upload uses a fresh token
-      await supabase.auth.setSession({
-        access_token: authToken,
-        refresh_token: '', // Not needed for upload
-      });
-
       const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `course-images/${fileName}`;
+      const fileName = `course-new-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
       const { data, error } = await supabase.storage
         .from('course-images')
-        .upload(filePath, file, {
+        .upload(fileName, file, {
           cacheControl: '3600',
-          upsert: false
+          upsert: false,
         });
 
-      if (error) {
-        console.error('Upload error:', error);
-        throw error;
-      }
+      if (error) throw error;
 
-      // Get public URL
       const { data: { publicUrl } } = supabase.storage
         .from('course-images')
-        .getPublicUrl(filePath);
+        .getPublicUrl(fileName);
 
       return publicUrl;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Image upload failed:', error);
+      toast.error(error?.message || 'Không thể upload ảnh');
       return null;
     }
   };

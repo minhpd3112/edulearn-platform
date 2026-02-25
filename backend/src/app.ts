@@ -46,7 +46,8 @@ app.use(helmet({
   frameguard: { action: 'deny' },
 }));
 
-app.use(cors({ origin: env.CORS_ORIGIN, credentials: true })); // CORS
+// CORS
+app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(cookieParser()); // Parse cookies
 app.use(morgan('dev')); // Logging
 app.use(express.json({ limit: '50mb' })); // Parse JSON bodies
